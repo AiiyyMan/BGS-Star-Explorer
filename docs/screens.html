@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body style="margin:0">
+<title>Card Stars Screens</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column of stops; each stop is a short brief above two device screens (map, game). Single dark look: the page is a wall of space screens. */
+:root{
+  color-scheme:dark;
+  --bg:#090c1a; --panel:#11162e; --line:#283058; --ink:#e8ebf7; --dim:#98a1c6;
+  --star:#ffd23f; --cyan:#62d3e4;
+  --display:"Space Grotesk",system-ui,sans-serif;
+  --body:"Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 80px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-.01em}
+h1 span{color:var(--star)}
+h2{font-size:1.5rem;font-weight:700}
+h3{font-size:1.3rem;font-weight:700}
+p{margin:0;max-width:65ch}
+.lede{color:var(--dim);font-size:1.05rem}
+.eyebrow{font:500 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+header{display:flex;flex-direction:column;gap:14px}
+.block{display:flex;flex-direction:column;gap:18px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px 32px;margin:0;padding:0;list-style:none}
+.rules li{border-top:1px solid var(--line);padding-top:12px;color:var(--dim);font-size:.95rem}
+.rules b{display:block;color:var(--ink);font-family:var(--display);font-size:1.02rem;margin-bottom:4px}
+figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:320/170;background:#000;border:1px solid var(--line);border-radius:6px;image-rendering:pixelated}
+figcaption{font:500 .7rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.hero{display:flex;flex-direction:column;gap:12px;max-width:800px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:600 .9rem var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--cyan)}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+.ctl span{color:var(--dim);font-size:.88rem}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{font:500 .74rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 11px}
+nav a:hover{color:var(--star);border-color:var(--star)}
+.stop{display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--line);padding-top:28px;scroll-margin-top:16px}
+.stop .tag{color:var(--star);font:500 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.brief{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0;max-width:78ch}
+.brief dt{font:500 .7rem/1.9 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.brief dd{margin:0;min-width:0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.stops{display:flex;flex-direction:column;gap:44px}
+.src{color:var(--dim);font-size:.85rem}
+.src a{color:var(--cyan)}
+@media (max-width:520px){.brief{grid-template-columns:1fr;gap:0}.brief dd{margin-bottom:8px}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Design, second pass &middot; CardputerZero &middot; 320 &times; 170</div>
+  <h1>Card <span>Stars</span></h1>
+  <p class="lede">Every stop on the route now has its own small game, picked to fit what a spacecraft could really do there. These are moving mock-ups of the planned screens, drawn at the device's size with its font. Nothing here is game code yet.</p>
+</header>
+
+<section class="block">
+  <h2>The star map</h2>
+  <p class="lede">Left and right fly to the next stop. The old planet slides out and the new one spins in. Try it.</p>
+  <div class="hero">
+    <canvas id="hero" width="640" height="340" tabindex="0" aria-label="Star map mock-up. Use the buttons or the left and right arrow keys to change planet."></canvas>
+    <div class="ctl">
+      <button id="prev" type="button">&larr; Previous stop</button>
+      <button id="next" type="button">Next stop &rarr;</button>
+      <span>or the left and right arrow keys</span>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>What changed from the first plan</h2>
+  <ul class="rules">
+    <li><b>No fixed four parts</b>A stop is one signature game and a short mission quiz. The game is different everywhere, so the next planet is a surprise.</li>
+    <li><b>Real missions set the game</b>You land on rock. You fly past gas giants. Where a planet has only ever had a flyby, the game is a flyby.</li>
+    <li><b>Coding where it is true</b>Rovers and far probes are programmed because a radio message takes too long to steer them. Coding lives at Mars and Pluto.</li>
+    <li><b>Maths inside the games</b>The asteroid belt is the main maths game. Countdowns, fuel and distances carry the rest. Three levels for ages 7, 8 to 9 and 10.</li>
+    <li><b>Trivia at every stop</b>Three fact cards, then five questions drawn from a bigger bank for that stop. One of the five is a number question about the place.</li>
+    <li><b>Settled</b>No sound in the first version. A new pilot, called Nova here. Pluto is a full stop.</li>
+  </ul>
+</section>
+
+<section class="block">
+  <h2>The route</h2>
+  <nav id="nav" aria-label="Stops"></nav>
+  <div class="stops" id="stops"></div>
+</section>
+
+<section class="block">
+  <h2>Screens every stop shares</h2>
+  <div class="pair">
+    <figure><canvas data-draw="title" width="640" height="340"></canvas><figcaption>Title and level</figcaption></figure>
+    <figure><canvas data-draw="fact" width="640" height="340"></canvas><figcaption>Fact card, shown before the quiz</figcaption></figure>
+    <figure><canvas data-draw="quiz" width="640" height="340"></canvas><figcaption>Mission quiz</figcaption></figure>
+    <figure><canvas data-draw="log" width="640" height="340"></canvas><figcaption>Logbook</figcaption></figure>
+  </div>
+</section>
+
+<p class="src">Missions and figures checked against:
+<a href="https://science.nasa.gov/missions/parker-solar-probe/10-things-to-know-about-parker-solar-probe">Parker Solar Probe</a>,
+<a href="https://nssdc.gsfc.nasa.gov/planetary/ice/ice_mercury.html">ice on Mercury</a>,
+<a href="https://ntrs.nasa.gov/citations/19860018820">Vega balloons</a>,
+<a href="https://www.jpl.nasa.gov/news/cassini-finds-the-big-empty-close-to-saturn/">Cassini ring dives</a>,
+<a href="https://www.nasa.gov/history/35-years-ago-voyager-2-explores-uranus">Voyager 2 at Uranus</a>,
+<a href="https://www.nasa.gov/feature/new-horizons-returns-last-bits-of-2015-flyby-data-to-earth">New Horizons data return</a>,
+<a href="https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/">Voyager 1 at one light-day</a>,
+<a href="https://www.planetary.org/articles/what-are-jupiters-galilean-moons">Jupiter's big moons</a>.
+Every trivia fact gets its own source check when the bank is written.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var W=320,H=170,S=2,PI=Math.PI,TAU=PI*2;
+var sin=Math.sin,cos=Math.cos,abs=Math.abs,floor=Math.floor,min=Math.min,max=Math.max;
+
+/* ---- CardPoP's 5x7 font, plus a few extra glyphs ---- */
+var F={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[14,17,16,16,16,17,14],D:[30,17,17,17,17,17,30],
+E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],
+I:[14,4,4,4,4,4,14],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],
+M:[17,27,21,21,17,17,17],N:[17,25,21,19,17,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],
+Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],
+U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,27,17],X:[17,17,10,4,10,17,17],
+Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
+0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],3:[31,2,4,2,1,17,14],4:[2,6,10,18,31,2,2],
+5:[31,16,30,1,1,17,14],6:[6,8,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,2,12],
+".":[0,0,0,0,0,12,12],",":[0,0,0,0,12,4,8],":":[0,12,12,0,12,12,0],"!":[4,4,4,4,4,0,4],"?":[14,17,1,2,4,0,4],
+"-":[0,0,0,31,0,0,0],"+":[0,4,4,31,4,4,0],"=":[0,0,31,0,31,0,0],"'":[4,4,8,0,0,0,0],"/":[0,1,2,4,8,16,0],
+">":[8,4,2,1,2,4,8],"<":[2,4,8,16,8,4,2],"(":[2,4,8,8,8,4,2],")":[8,4,2,2,2,4,8],
+"*":[4,4,31,14,14,10,17],"^":[0,10,31,31,14,4,0],"[":[14,8,8,8,8,8,14],"]":[14,2,2,2,2,2,14]};
+
+function hash(n){n=Math.imul(n^(n>>>15),2246822519);n=Math.imul(n^(n>>>13),3266489917);return((n^(n>>>16))>>>0)/4294967296}
+function h3(x,y,z){return hash(Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177))}
+function n3(x,y,z){var xi=floor(x),yi=floor(y),zi=floor(z),a=x-xi,b=y-yi,c=z-zi;
+  a=a*a*(3-2*a);b=b*b*(3-2*b);c=c*c*(3-2*c);
+  function L(p,q,t){return p+(q-p)*t}
+  return L(L(L(h3(xi,yi,zi),h3(xi+1,yi,zi),a),L(h3(xi,yi+1,zi),h3(xi+1,yi+1,zi),a),b),
+           L(L(h3(xi,yi,zi+1),h3(xi+1,yi,zi+1),a),L(h3(xi,yi+1,zi+1),h3(xi+1,yi+1,zi+1),a),b),c)}
+function fbm(x,y,z){return n3(x,y,z)*.6+n3(x*2.1+7,y*2.1,z*2.1)*.28+n3(x*4.3,y*4.3+3,z*4.3)*.12}
+function mix(a,b,t){t=t<0?0:t>1?1:t;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function dlon(X,Z,l0){var d=Math.atan2(X,Z)-l0;d=((d+PI)%TAU+TAU)%TAU-PI;return d}
+
+/* ---- drawing surface ---- */
+function G(ctx){this.c=ctx}
+G.prototype={
+  r:function(x,y,w,h,col){this.c.fillStyle=col;this.c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},
+  fr:function(x,y,w,h,col){this.r(x,y,w,1,col);this.r(x,y+h-1,w,1,col);this.r(x,y,1,h,col);this.r(x+w-1,y,1,h,col)},
+  t:function(x,y,s,col,sc){sc=sc||1;s=String(s).toUpperCase();this.c.fillStyle=col;x=Math.round(x);y=Math.round(y);
+    for(var i=0;i<s.length;i++,x+=6*sc){var g=F[s[i]];if(!g)continue;
+      for(var r=0;r<7;r++)for(var b=0;b<5;b++)if(g[r]&(16>>b))this.c.fillRect(x+b*sc,y+r*sc,sc,sc)}},
+  tw:function(s,sc){return s.length?s.length*6*(sc||1)-(sc||1):0},
+  tc:function(cx,y,s,col,sc){this.t(cx-this.tw(String(s),sc)/2,y,s,col,sc)},
+  tr:function(xr,y,s,col,sc){this.t(xr-this.tw(String(s),sc),y,s,col,sc)},
+  circ:function(cx,cy,R,col){cx=Math.round(cx);cy=Math.round(cy);this.c.fillStyle=col;
+    for(var y=-R;y<=R;y++){var w=floor(Math.sqrt(R*R-y*y)+.5);this.c.fillRect(cx-w,cy+y,w*2+1,1)}},
+  ell:function(cx,cy,rx,ry,col,dash){var n=Math.ceil((rx+ry)*3.2);this.c.fillStyle=col;
+    for(var i=0;i<n;i++){if(dash&&(i%6)>2)continue;var a=i/n*TAU;this.c.fillRect(Math.round(cx+cos(a)*rx),Math.round(cy+sin(a)*ry),1,1)}},
+  line:function(x0,y0,x1,y1,col){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
+    var dx=abs(x1-x0),dy=-abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,e=dx+dy,k=0;this.c.fillStyle=col;
+    for(;k<600;k++){this.c.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;var e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}},
+  img:function(cv,x,y){this.c.drawImage(cv,Math.round(x),Math.round(y))}
+};
+
+/* ---- spinning sphere: surface scrolls across a shaded ball ---- */
+var sphCache={};
+function sphere(g,cx,cy,R,tex,rot,tilt,unlit){
+  var key=R,o=sphCache[key];
+  if(!o){var cv=document.createElement("canvas");cv.width=cv.height=R*2+1;o=sphCache[key]={cv:cv,x:cv.getContext("2d")};o.im=o.x.createImageData(R*2+1,R*2+1)}
+  var d=o.im.data,n=R*2+1,ct=cos(tilt||0),st=sin(tilt||0),cr=cos(rot),sr=sin(rot),i=0;
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++,i+=4){
+    var dx=(x-R)/R,dy=(y-R)/R,d2=dx*dx+dy*dy;
+    if(d2>1){d[i+3]=0;continue}
+    var nz=Math.sqrt(1-d2),bx=dx*ct+dy*st,by=-dx*st+dy*ct;
+    var X=bx*cr+nz*sr,Z=-bx*sr+nz*cr,c=tex(X,by,Z);
+    var sh=unlit?1:max(0,-dx*.55-dy*.35+nz*.76);sh=unlit?1:.13+.87*sh;
+    d[i]=(c[0]*sh)&248;d[i+1]=(c[1]*sh)&252;d[i+2]=(c[2]*sh)&248;d[i+3]=255}
+  o.x.putImageData(o.im,0,0);g.img(o.cv,cx-R,cy-R)}
+
+var ringCache={};
+function rings(key,R,sq,tilt,fn){
+  if(ringCache[key])return ringCache[key];
+  var half=Math.ceil(R*2.5),n=half*2+1,out=[],ct=cos(tilt),st=sin(tilt);
+  for(var k=0;k<2;k++){var cv=document.createElement("canvas");cv.width=cv.height=n;out.push(cv)}
+  var xs=[out[0].getContext("2d"),out[1].getContext("2d")],ims=[xs[0].createImageData(n,n),xs[1].createImageData(n,n)];
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    var px=x-half,py=y-half,u=px*ct+py*st,v=(-px*st+py*ct)/sq,c=fn(Math.sqrt(u*u+v*v)/R);
+    if(!c)continue;var d=ims[v<0?0:1].data,i=(y*n+x)*4;d[i]=c[0]&248;d[i+1]=c[1]&252;d[i+2]=c[2]&248;d[i+3]=255}
+  xs[0].putImageData(ims[0],0,0);xs[1].putImageData(ims[1],0,0);
+  return ringCache[key]={back:out[0],front:out[1],half:half}}
+
+/* ---- surfaces ---- */
+var TEX={
+ sun:function(tt){return function(X,Y,Z){var n=fbm(X*3.5,Y*3.5+tt*.3,Z*3.5);return mix([255,150,30],[255,235,120],n*1.5-.2)}},
+ mercury:function(X,Y,Z){var n=fbm(X*3,Y*3,Z*3),c=mix([120,112,104],[176,168,158],n);if(n3(X*8,Y*8,Z*8)>.74)c=mix(c,[70,66,62],.7);return c},
+ venus:function(X,Y,Z){var n=n3(X*2+Y*3,Y*5,Z*2-Y*3);return mix([214,170,92],[246,226,160],n)},
+ earth:function(X,Y,Z){if(abs(Y)>.9)return[240,246,250];var n=fbm(X*2.1+5,Y*2.1,Z*2.1),c;
+   if(n>.53)c=n>.64?[196,170,104]:mix([40,150,70],[90,170,80],(n-.53)*8);else c=mix([20,60,150],[40,110,200],n*1.8);
+   if(n3(X*3.2+9,Y*5,Z*3.2)>.68)c=mix(c,[250,250,250],.8);return c},
+ moon:function(X,Y,Z){var n=fbm(X*2.2,Y*2.2,Z*2.2),c=n<.44?[112,112,120]:[196,196,200];if(n3(X*9,Y*9,Z*9)>.8)c=mix(c,[90,90,96],.6);return c},
+ mars:function(X,Y,Z){if(Y<-.86)return[244,240,236];var n=fbm(X*2.4,Y*2.4,Z*2.4);return mix([206,98,52],[128,56,34],(n-.42)*4)},
+ ceres:function(X,Y,Z){var n=fbm(X*3,Y*3,Z*3);return mix([110,106,100],[160,154,146],n)},
+ jupiter:function(X,Y,Z){var pal=[[214,178,134],[168,112,72],[232,208,170],[150,96,64],[224,190,150],[236,220,190],[176,124,84]];
+   var v=Y*6.5+(n3(X*3,Y*10,Z*3)-.5)*.9+20,c=pal[floor(v)%7],d=dlon(X,Z,1.2);
+   var e=(d/.5)*(d/.5)+((Y-.3)/.14)*((Y-.3)/.14);if(e<1)c=e<.5?[196,70,44]:[214,104,66];return c},
+ saturn:function(X,Y,Z){var pal=[[226,200,140],[210,180,120],[236,214,160],[200,170,112]];return pal[floor(Y*5+(n3(X*2,Y*8,Z*2)-.5)*.5+20)%4]},
+ uranus:function(X,Y,Z){return mix([150,222,226],[118,198,210],abs(Y))},
+ neptune:function(X,Y,Z){var c=mix([44,84,210],[30,56,160],abs(Y)*1.1),d=dlon(X,Z,.8);
+   var e=(d/.42)*(d/.42)+((Y-.25)/.13)*((Y-.25)/.13);if(e<1)c=[18,30,96];if(n3(X*2,Y*16,Z*2)>.8)c=mix(c,[236,242,255],.75);return c},
+ pluto:function(X,Y,Z){var n=fbm(X*2.5,Y*2.5,Z*2.5),c=mix([186,150,116],[120,84,64],n*1.6-.2);if(Y<-.6)c=mix(c,[84,56,48],.6);
+   var d=dlon(X,Z,1.0),x=d/.62*1.25,y=-(Y-.12)/.52*1.25+.25,q=x*x+y*y-1;if(q*q*q-x*x*y*y*y<0)c=[244,230,206];return c}
+};
+
+function starsBg(g,t,seed,drift){for(var i=0;i<70;i++){var x=hash(seed*977+i*3)*W,y=hash(seed*977+i*3+1)*H,b=hash(seed*977+i*3+2);
+  if(drift)x=((x-t*drift*(.3+b))%W+W)%W;var tw=sin(t*2+i)>.9;g.r(x,y,1,1,b>.8?(tw?"#fff":"#cfd6ff"):b>.4?"#6f78a8":"#3a4270")}}
+function orb(g,cx,cy,rx,ry,tilt,a,r,col,front){var s=sin(a),c=cos(a);if((s>=0)!==front)return;var x=c*rx,y=s*ry,ct=cos(tilt),st=sin(tilt);g.circ(cx+x*ct-y*st,cy+x*st+y*ct,r,col)}
+function rock(g,x,y,r,col,seed){g.circ(x,y,r,col);for(var i=0;i<3;i++){var a=hash(seed*31+i)*TAU;g.circ(x+cos(a)*r*.6,y+sin(a)*r*.6,max(1,floor(r*.6)),col)}g.r(x-r*.3,y-r*.3,max(1,r*.3),max(1,r*.3),"rgba(0,0,0,.25)")}
+function ship(g,x,y,fl){g.r(x-6,y-3,12,6,"#dfe6f0");g.r(x+6,y-2,2,4,"#dfe6f0");g.r(x+8,y-1,2,2,"#e2483d");g.r(x-8,y-5,5,2,"#e2483d");g.r(x-8,y+3,5,2,"#e2483d");g.r(x,y-1,3,2,"#62d3e4");var f=fl%3;g.r(x-10-f*2,y-1,4+f*2,2,"#ffb030");g.r(x-8-f,y-1,2+f,2,"#fff2a0")}
+var NOVA=["...wwwwww...","..wwwwwwww..",".wwvvvvvvww.",".wvsssssshw.",".wvskssksvw.",".wvssssssvw.",".wvssmmssvw.",".wwvvvvvvww.","..wwwwwwww..",".oooowwoooo.","oooooyyooooo","ooo.oooo.ooo","....oooo....","...oo..oo..."];
+var NC={w:"#e8eef5",v:"#1b2a4a",s:"#c08456",k:"#16161c",m:"#7a3b2a",o:"#f08a24",y:"#ffd23f",h:"#ffffff"};
+function nova(g,x,y,sc){for(var r=0;r<NOVA.length;r++)for(var c=0;c<12;c++){var ch=NOVA[r][c];if(ch!==".")g.r(x+c*sc,y+r*sc,sc,sc,NC[ch])}}
+function hud(g,title,right,hint){g.r(0,0,W,11,"#0b1026");g.t(4,2,title,"#62d3e4");if(right)g.tr(316,2,right,"#ffd23f");g.r(0,159,W,11,"#0b1026");g.tc(160,161,hint,"#98a1c6")}
+
+/* ---- planets on the star map ---- */
+function satRing(rad){if(rad<1.28||rad>2.28)return null;if(rad<1.52)return[112,98,74];if(rad>1.93&&rad<2.0)return null;if(rad>2.15&&rad<2.17)return null;
+  var v=sin(rad*70)*12;return rad<1.93?[226+v,200+v,150+v]:[196+v,172+v,128+v]}
+function uraRing(rad){var a=abs(rad-1.62)<.012||abs(rad-1.72)<.012||abs(rad-1.86)<.02;return a?[150,170,190]:null}
+var BODY={
+ sun:function(g,t,cx,cy){for(var k=3;k>0;k--)g.circ(cx,cy,56+k*4,["#2a1204","#4a2006","#7a3a08"][3-k]);
+   sphere(g,cx,cy,56,TEX.sun(t),t*.15,0,true);
+   for(var i=0;i<5;i++){var a=i*1.3+.4,p=(t*.35+i*.37)%1,r=56+sin(p*PI)*12;for(var j=0;j<10;j++){var aa=a+(j-5)*.02;g.r(cx+cos(aa)*(r-abs(j-5)*1.6),cy+sin(aa)*(r-abs(j-5)*1.6),2,2,"#ffb030")}}},
+ mercury:function(g,t,cx,cy){g.circ(cx-196,cy+4,62,"#3a1c04");g.circ(cx-196,cy+4,56,"#ffb030");g.circ(cx-196,cy+4,50,"#ffe680");
+   for(var i=0;i<6;i++){var y=cy-60+i*16;g.r(cx-134,y+24+sin(t+i)*2,22-i*2,1,"#7a4a10")}
+   sphere(g,cx,cy,30,TEX.mercury,t*.25,.03)},
+ venus:function(g,t,cx,cy){g.circ(cx,cy,45,"#3a2c14");sphere(g,cx,cy,42,TEX.venus,-t*.35,3.0)},
+ earth:function(g,t,cx,cy){orb(g,cx,cy,82,16,-.15,t*.7,5,"#c4c4c8",false);sphere(g,cx,cy,44,TEX.earth,t*.5,.41);orb(g,cx,cy,82,16,-.15,t*.7,5,"#c4c4c8",true)},
+ moon:function(g,t,cx,cy){sphere(g,cx+96,cy-40,12,TEX.earth,t*.6,.4);sphere(g,cx,cy,34,TEX.moon,t*.2,.1)},
+ mars:function(g,t,cx,cy){orb(g,cx,cy,60,10,.1,t*1.6,2,"#9a8c7c",false);orb(g,cx,cy,92,15,.1,t*.6+2,1,"#9a8c7c",false);
+   sphere(g,cx,cy,38,TEX.mars,t*.5,.44);orb(g,cx,cy,60,10,.1,t*1.6,2,"#9a8c7c",true);orb(g,cx,cy,92,15,.1,t*.6+2,1,"#9a8c7c",true)},
+ belt:function(g,t,cx,cy){for(var i=0;i<26;i++){var a=t*(.08+hash(i)*.1)+i*1.7,rx=70+hash(i+50)*70,x=cx+cos(a)*rx,y=cy+sin(a)*rx*.3+(hash(i+9)-.5)*20;
+     if(sin(a)<0)rock(g,x,y,1+floor(hash(i+3)*3),"#5c564e",i)}
+   sphere(g,cx,cy,18,TEX.ceres,t*.6,.1);
+   for(i=0;i<26;i++){a=t*(.08+hash(i)*.1)+i*1.7;rx=70+hash(i+50)*70;x=cx+cos(a)*rx;y=cy+sin(a)*rx*.3+(hash(i+9)-.5)*20;
+     if(sin(a)>=0)rock(g,x,y,2+floor(hash(i+3)*5),"#8c8478",i)}},
+ jupiter:function(g,t,cx,cy){var m=[[72,2,"#e8d060",2.2],[88,2,"#e6e6ee",1.5],[108,3,"#a89880",1.0],[130,3,"#6e665c",.6]];
+   m.forEach(function(q,i){orb(g,cx,cy,q[0],q[0]*.12,-.05,t*q[3]+i*1.7,q[1],q[2],false)});
+   sphere(g,cx,cy,54,TEX.jupiter,t*.8,.05);
+   m.forEach(function(q,i){orb(g,cx,cy,q[0],q[0]*.12,-.05,t*q[3]+i*1.7,q[1],q[2],true)})},
+ saturn:function(g,t,cx,cy){var R=36,rg=rings("sat",R,.3,-.38,satRing);g.img(rg.back,cx-rg.half,cy-rg.half);
+   sphere(g,cx,cy,R,TEX.saturn,t*.8,-.38);g.img(rg.front,cx-rg.half,cy-rg.half);orb(g,cx,cy,118,34,-.38,t*.4,3,"#d8a860",true);orb(g,cx,cy,118,34,-.38,t*.4,3,"#d8a860",false)},
+ uranus:function(g,t,cx,cy){var R=30,rg=rings("ura",R,.3,1.42,uraRing);g.img(rg.back,cx-rg.half,cy-rg.half);
+   for(var i=0;i<4;i++)orb(g,cx,cy,60+i*8,(60+i*8)*.3,1.42,t*(1-.2*i)+i,2,"#b8c4d0",false);
+   sphere(g,cx,cy,R,TEX.uranus,t*.5,1.42);g.img(rg.front,cx-rg.half,cy-rg.half);
+   for(i=0;i<4;i++)orb(g,cx,cy,60+i*8,(60+i*8)*.3,1.42,t*(1-.2*i)+i,2,"#b8c4d0",true)},
+ neptune:function(g,t,cx,cy){orb(g,cx,cy,84,30,.5,-t*.6,3,"#d8c8c8",false);sphere(g,cx,cy,42,TEX.neptune,t*.9,.49);orb(g,cx,cy,84,30,.5,-t*.6,3,"#d8c8c8",true)},
+ pluto:function(g,t,cx,cy){orb(g,cx,cy,62,14,-.3,t*.5,13,"#8c8684",false);sphere(g,cx,cy,28,TEX.pluto,t*.3,-.3);orb(g,cx,cy,62,14,-.3,t*.5,13,"#8c8684",true)}
+};
+
+var STOPS=[
+ {id:"sun",name:"The Sun",tag:"Our star",game:"Shield up",
+  real:"Parker Solar Probe, the fastest spacecraft ever built, flies through the Sun's outer air. Its heat shield must always face the Sun or the probe fails in seconds.",
+  how:"Your probe swings around the Sun. Turn it left and right so the shield stays between you and the heat. Let it slip and the heat bar climbs.",
+  skill:"Steady control, reacting to a moving target"},
+ {id:"mercury",name:"Mercury",tag:"Smallest planet",game:"Stay in the twilight",
+  real:"MESSENGER found ice in craters that never see the Sun, on a planet where the day side is hot enough to melt lead and the night side is far colder than a freezer.",
+  how:"Drive a rover along the thin strip between day and night. Too slow and the sunrise catches you. Too fast and you freeze in the dark. Stop at shadowed craters to scoop ice.",
+  skill:"Pacing, judging speed, hot and cold"},
+ {id:"venus",name:"Venus",tag:"Hottest planet",game:"Cloud balloon",
+  real:"Landers on Venus are crushed and cooked within hours. In 1985 two Vega balloons floated in the clouds 54 km up, where it is about as warm as Earth, and lasted two days.",
+  how:"Float a balloon through the clouds. Add gas to rise, let it out to sink. Stay in the gentle middle layer and catch air samples while the wind throws you about.",
+  skill:"Balance, small corrections"},
+ {id:"earth",name:"Earth",tag:"Home",game:"Lift-off",
+  real:"Every trip starts here. Big rockets drop their empty boosters on the way up so the rest can go faster.",
+  how:"Finish the countdown (10, 8, 6, what comes next?), then press Space as the marker crosses the green zone to drop each stage. Good timing reaches orbit.",
+  skill:"Counting back in steps, timing"},
+ {id:"moon",name:"The Moon",tag:"Earth's moon",game:"Touchdown",
+  real:"On Apollo 11 Neil Armstrong steered the lander by hand past a field of boulders and set it down with seconds of fuel left.",
+  how:"Fire the engine to slow your fall and nudge left or right to reach the flat pad. Land gently before the fuel runs out. A fuel question sets how much you start with.",
+  skill:"Gentle control, taking away"},
+ {id:"mars",name:"Mars",tag:"The red planet",game:"Rover code",
+  real:"A radio message to Mars takes up to 20 minutes, so nobody steers a rover live. Drivers send Perseverance a list of commands and it carries them out alone.",
+  how:"Write a program with one key per command: FORWARD, LEFT, RIGHT, GRAB, REPEAT. Press Enter and watch the rover follow it to the rock sample. Six puzzles, the last ones need REPEAT.",
+  skill:"Coding: steps in order, loops"},
+ {id:"belt",name:"Asteroid Belt",tag:"A million rocks",game:"Answer blaster",
+  real:"Dawn flew through the belt to orbit Vesta and the dwarf planet Ceres. The real belt is mostly empty space. A card after the game owns up to that.",
+  how:"A sum appears. Every rock carries a number. Aim up and down and zap the rock with the right answer before it drifts past. Sums match the level you picked.",
+  skill:"Maths: sums, times tables, division"},
+ {id:"jupiter",name:"Jupiter",tag:"King of the planets",game:"Moon hop",
+  real:"Jupiter has no ground to land on. Galileo and Juno orbited it instead and flew past its four big moons: volcano Io, icy Europa, giant Ganymede and cratered Callisto.",
+  how:"Ride an orbit around Jupiter and press Space to jump outward just as the next moon lines up. Each moon you reach shows a close-up and one fact. Miss and you go round again.",
+  skill:"Timing, predicting where something will be"},
+ {id:"saturn",name:"Saturn",tag:"The ringed planet",game:"Ring dive",
+  real:"Cassini ended its mission with 22 dives through the gap between Saturn and its rings. The gap turned out to be almost empty.",
+  how:"Fly the gap. Rings above, cloud tops below, stray chunks of ice ahead. Up and down to dodge. A hit costs one of three shields, and the dive always finishes.",
+  skill:"Quick reactions"},
+ {id:"uranus",name:"Uranus",tag:"The sideways planet",game:"One-pass camera",
+  real:"Only Voyager 2 has ever been here, for a few hours in 1986. Uranus lies on its side, so the moons circled ahead of the probe like rings on a target.",
+  how:"You get one pass and five photos. Move the camera frame and press Space when a moon is inside it. The moons keep circling, so you aim where each one will be.",
+  skill:"Planning with a limited supply, aiming ahead"},
+ {id:"neptune",name:"Neptune",tag:"The windy planet",game:"Wind rider",
+  real:"Voyager 2 measured the fastest winds in the solar system here, around 2,000 km an hour, and saw a storm called the Great Dark Spot.",
+  how:"Bands of wind blow in opposite directions. Hop between them to ride the ones going your way and reach the Dark Spot before the clock runs out.",
+  skill:"Reading patterns, planning a route"},
+ {id:"pluto",name:"Pluto",tag:"Dwarf planet",game:"Program the flyby",
+  real:"New Horizons shot past Pluto in 2015 after nine years of travel. A message took four and a half hours each way, so the whole flyby ran from a program loaded beforehand.",
+  how:"Lay out the plan on a timeline: WAIT, TURN to Pluto, SNAP, TURN to Charon, SNAP. Press Enter and watch the pass. Get the timing right and the photo of Pluto's heart comes home.",
+  skill:"Coding: order and timing"},
+ {id:"voyager",name:"Voyager",tag:"Beyond: leaving the Sun's bubble",game:"The golden record",
+  real:"Voyager 1 passed one light-day from Earth in November 2026. It carries a golden record of sounds and pictures for anyone who finds it.",
+  how:"Choose five things to put on your own record: a hello, music, whale song, a map home. There is no wrong answer. Your record is kept in the logbook.",
+  skill:"Choosing and giving reasons"},
+ {id:"trappist",name:"TRAPPIST-1",tag:"Beyond: another solar system",game:"Just right",
+  real:"A small red star 40 light-years away has seven rocky planets. A few of them sit where it is neither too hot nor too cold for liquid water.",
+  how:"Seven planets in a row from the star outward. Pick the ones where water could be liquid. Then slide a planet of your own into the zone.",
+  skill:"Reasoning from hot to cold"}
+];
+var MAPORDER=["sun","mercury","venus","earth","moon","mars","belt","jupiter","saturn","uranus","neptune","pluto"];
+var byId={};STOPS.forEach(function(s){byId[s.id]=s});
+
+function mapUI(g,stop,idx){
+  for(var i=0;i<17;i++)g.r(92+i*8,5,i===idx?5:3,i===idx?5:3,i===idx?"#ffd23f":i<idx?"#62d3e4":"#3a4270");
+  g.t(4,3,"* 14","#ffd23f");
+  g.t(5,74,"<","#98a1c6",2);g.t(305,74,">","#98a1c6",2);
+  g.tc(160,138,stop.name.replace(/^The /,""),"#ffffff",2);g.tc(160,157,stop.tag,"#98a1c6")}
+function drawMap(g,t,id){g.r(0,0,W,H,"#04060f");starsBg(g,t,3,0);BODY[id](g,t,160,74);mapUI(g,byId[id],MAPORDER.indexOf(id))}
+
+/* ---- the games ---- */
+var GAME={
+ sun:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,5,0);
+   g.circ(-60,85,132,"#5a2a06");g.circ(-60,85,124,"#f59a23");g.circ(-60,85,114,"#ffd23f");
+   for(var i=0;i<14;i++){var a=-.8+i*.12,p=(t*.5+i*.3)%1;g.r(-60+cos(a)*(116+p*14),85+sin(a)*(116+p*14),2,2,"#fff2a0")}
+   var a2=sin(t*.5)*.75,px=-60+cos(a2)*205,py=85+sin(a2)*205,err=sin(t*1.7)*.5,fa=a2+PI+err;
+   for(i=0;i<40;i+=2){var q=-.8+i*.04;g.r(-60+cos(q)*205,85+sin(q)*205,1,1,"#3a4270")}
+   g.r(px-4,py-4,9,9,"#aab4c8");g.r(px-2,py-2,5,5,"#62d3e4");
+   var sx=px+cos(fa)*8,sy=py+sin(fa)*8,nx=-sin(fa),ny=cos(fa);
+   for(i=-8;i<=8;i++){g.r(sx+nx*i,sy+ny*i,2,2,"#f4f4f8");g.r(sx+nx*i+cos(fa)*2,sy+ny*i+sin(fa)*2,2,2,"#c8ccd8")}
+   var heat=.35+abs(err)*1.1;g.fr(296,24,12,112,"#98a1c6");g.r(298,26+108*(1-min(1,heat)),8,108*min(1,heat),heat>.7?"#e2483d":"#ffb030");
+   g.t(290,140,"HEAT","#98a1c6");g.tc(190,24,abs(err)<.2?"IN THE SHADE":"TURN THE SHIELD!",abs(err)<.2?"#7be08a":"#ff7a5a");
+   hud(g,"SHIELD UP","ORBIT 2/3","LEFT / RIGHT: TURN THE PROBE")},
+ mercury:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,7,0);var tx=70+sin(t*.6)*16;
+   g.circ(-30,112,74,"#7a3a08");g.circ(-30,112,66,"#ffb030");g.circ(-30,112,58,"#fff2a0");
+   g.r(0,112,W,48,"#2a2e44");g.r(0,112,tx,48,"#f2e6c0");g.r(tx,112,90,48,"#807a74");
+   for(var i=0;i<6;i++)g.r(tx-6+i*2,112,2,48,i%2?"#f2e6c0":"#b8ae9c");
+   for(i=0;i<7;i++){var cx=(i*53+300-(t*14)%53),cy=122+(i%3)*12;g.r(cx-9,cy,18,4,"rgba(0,0,0,.28)");g.r(cx-7,cy+4,14,1,"rgba(255,255,255,.18)")}
+   var icx=250-((t*14)%140);g.r(icx-12,128,24,6,"#161a2c");for(i=0;i<4;i++)g.r(icx-8+i*5,130+(i%2),2,2,sin(t*5+i)>0?"#bff4ff":"#62d3e4");
+   var rx=tx+48,ry=108;g.r(rx-9,ry-8,18,7,"#e8eef5");g.r(rx-2,ry-15,2,7,"#e8eef5");g.r(rx-4,ry-17,6,3,"#62d3e4");
+   for(i=0;i<3;i++)g.circ(rx-7+i*7,ry+1,2,"#16161c");
+   g.t(6,18,"430 C","#ff7a5a");g.tr(314,18,"-180 C","#62d3e4");g.tc(rx,82,"OK","#7be08a");
+   g.fr(110,20,100,7,"#98a1c6");g.r(112,22,34,3,"#ff7a5a");g.r(146,22,28,3,"#7be08a");g.r(174,22,34,3,"#62d3e4");g.r(112+48+sin(t*.6)*10,19,2,9,"#fff");
+   hud(g,"STAY IN THE TWILIGHT","ICE 2/5","RIGHT: DRIVE   SPACE: BRAKE   DOWN: SCOOP")},
+ venus:function(g,t){var bands=["#1a1430","#3a2a3a","#8a6a3a","#d8a850","#ecc870","#e8b858","#d08a3a","#b8541e","#8a2c10"];
+   for(var i=0;i<9;i++)g.r(0,11+i*17,W,17,bands[i]);
+   for(i=0;i<16;i++){var x=((hash(i)*400-t*(18+hash(i+4)*20))%400+400)%400-40,y=50+hash(i+8)*70;g.circ(x,y,6+floor(hash(i+2)*6),"rgba(255,240,190,.35)");g.circ(x+9,y+2,5,"rgba(255,240,190,.35)")}
+   for(i=0;i<W;i+=8){g.r(i,46,4,1,"#fff");g.r(i,110,4,1,"#fff")}
+   g.t(4,36,"TOO THIN","#cfd6ff");g.t(4,114,"TOO HOT","#ffd9c0");
+   var by=76+sin(t*.9)*20,bx=120;g.circ(bx,by,13,"#d8dce8");g.circ(bx-4,by-4,4,"#ffffff");g.line(bx-6,by+12,bx-3,by+22,"#3a2a1a");g.line(bx+6,by+12,bx+3,by+22,"#3a2a1a");g.r(bx-4,by+22,9,6,"#3a4270");g.r(bx-2,by+24,2,2,"#62d3e4");
+   for(i=0;i<4;i++){var sx=((i*90-t*40)%360+360)%360-20;g.t(sx,60+((i*37)%44),"*","#fff8c0")}
+   for(i=0;i<3;i++){var gx=((200+i*30-t*60)%120+120)%120+190;g.line(gx,70+i*12,gx+14,70+i*12,"#fff")}
+   g.fr(298,20,10,130,"#1a1430");g.r(300,48,6,62,"#7be08a");g.r(296,by-1,14,3,"#fff");g.tr(294,by-3,"54 KM","#fff");
+   hud(g,"CLOUD BALLOON","SAMPLES 3/8","UP: MORE GAS   DOWN: LET GAS OUT")},
+ earth:function(g,t){var sky=["#050816","#0a1230","#122050","#1c3a7a","#2a5aa8","#4a86d0","#7ab4ec","#a8d4f8","#c8e6fc"];
+   for(var i=0;i<9;i++)g.r(0,11+i*17,200,17,sky[i]);
+   for(i=0;i<5;i++){var y=((hash(i)*200+t*50)%200),x=hash(i+5)*170;g.r(x,y,34,6,"rgba(255,255,255,.7)");g.r(x+6,y-3,20,4,"rgba(255,255,255,.7)")}
+   var rx=100+sin(t*3)*1,ry=78;g.r(rx-5,ry-18,10,40,"#f4f4f8");g.r(rx-3,ry-24,6,6,"#e2483d");g.r(rx-1,ry-27,2,3,"#e2483d");g.r(rx-2,ry-10,4,4,"#62d3e4");g.r(rx-5,ry+4,10,2,"#e2483d");
+   g.r(rx-11,ry-4,5,26,"#aab4c8");g.r(rx+6,ry-4,5,26,"#aab4c8");g.r(rx-11,ry-7,5,3,"#e2483d");g.r(rx+6,ry-7,5,3,"#e2483d");
+   var f=floor(t*14)%3;[-9,0,8].forEach(function(o,k){g.r(rx+o-2+(k===1?0:1),ry+22,k===1?4:3,10+f*3,"#ffb030");g.r(rx+o-1+(k===1?0:1),ry+22,2,5+f*2,"#fff2a0")});
+   g.r(200,11,120,148,"#0b1026");g.t(208,20,"HEIGHT","#98a1c6");g.t(208,31,floor(38+(t*3)%20)+" KM","#fff",2);
+   g.t(208,56,"STAGE 1 OF 3","#98a1c6");g.t(208,74,"DROP THE","#fff");g.t(208,84,"BOOSTERS!","#ffd23f");
+   g.fr(208,102,104,14,"#98a1c6");g.r(246,104,26,10,"#2f9e4a");var m=(sin(t*2.4)+1)/2;g.r(210+m*98,100,3,18,"#fff");
+   g.t(208,124,"PRESS SPACE","#98a1c6");g.t(208,134,"ON THE GREEN","#98a1c6");
+   hud(g,"LIFT-OFF","10 8 6 4 2 GO","SPACE: DROP A STAGE")},
+ moon:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,11,0);sphere(g,276,34,11,TEX.earth,t*.5,.4);
+   function hgt(x){if(x>186&&x<236)return 132;return 126+sin(x*.05)*10+sin(x*.17)*4}
+   for(var x=0;x<W;x+=2){var h=hgt(x);g.r(x,h,2,160-h,"#8a8a92");g.r(x,h,2,2,"#c8c8d0")}
+   g.r(188,131,48,2,"#ffd23f");g.r(188,133,2,5,"#ffd23f");g.r(234,133,2,5,"#ffd23f");
+   [[40,128,5],[78,133,3],[130,121,6],[156,126,4],[262,124,5],[298,131,3]].forEach(function(b,i){rock(g,b[0],hgt(b[0])-b[2]+2,b[2],"#6a6a72",i)});
+   var p=(t*.25)%1,lx=120+p*86,ly=38+p*72+sin(t*2)*2,th=sin(t*3)>-.3;
+   g.r(lx-7,ly-6,14,9,"#e8d890");g.r(lx-4,ly-10,8,5,"#d8dce8");g.r(lx-2,ly-8,3,2,"#62d3e4");g.line(lx-7,ly+3,lx-11,ly+9,"#d8dce8");g.line(lx+6,ly+3,lx+10,ly+9,"#d8dce8");g.r(lx-13,ly+9,5,1,"#d8dce8");g.r(lx+8,ly+9,5,1,"#d8dce8");
+   if(th){var f=floor(t*14)%3;g.r(lx-2,ly+3,4,7+f*2,"#ffb030");g.r(lx-1,ly+3,2,4+f,"#fff2a0")}
+   g.t(6,18,"FUEL","#98a1c6");g.fr(34,17,62,9,"#98a1c6");g.r(36,19,58*(1-p*.7),5,p>.7?"#e2483d":"#7be08a");
+   g.t(6,32,"SPEED "+floor(2+abs(sin(t*3))*4),"#7be08a");g.t(6,43,"HEIGHT "+floor((1-p)*60),"#fff");
+   hud(g,"TOUCHDOWN","LANDING 1/3","SPACE: ENGINE   LEFT / RIGHT: STEER")},
+ mars:function(g,t){g.r(0,11,198,148,"#b85a30");
+   for(var i=0;i<60;i++)g.r(hash(i)*196,12+hash(i+70)*146,2,1,hash(i+9)>.5?"#9a4826":"#cc7044");
+   var ox=10,oy=20,cs=26;for(i=0;i<=7;i++)g.r(ox+i*cs,oy,1,cs*5,"rgba(0,0,0,.18)");for(i=0;i<=5;i++)g.r(ox,oy+i*cs,cs*7,1,"rgba(0,0,0,.18)");
+   function cell(c,r){return[ox+c*cs+13,oy+r*cs+13]}
+   [[2,3],[3,1],[5,2],[1,1],[4,4]].forEach(function(q,k){var p=cell(q[0],q[1]);rock(g,p[0],p[1],7,"#5c2c1c",k)});
+   var cr=cell(6,3);g.circ(cr[0],cr[1],9,"#8a3e22");g.circ(cr[0]+1,cr[1]+1,7,"#6a2c18");
+   var path=[[0,4,0],[1,4,0],[2,4,0],[3,4,0],[3,4,3],[3,3,3],[3,2,3],[3,2,0],[4,2,0],[4,2,3],[4,1,3],[4,0,3],[4,0,0],[5,0,0],[6,0,0]];
+   var line=[0,1,1,1,2,3,3,4,5,6,7,7,8,9,9];
+   var k=floor(t*1.6)%(path.length+4);if(k>=path.length)k=path.length-1;
+   for(i=0;i<=k;i++){var pp=cell(path[i][0],path[i][1]);g.r(pp[0]-1,pp[1]-1,2,2,"#ffe0c0")}
+   var sp=cell(6,0);if(k<path.length-1){g.r(sp[0]-3,sp[1]-5,6,10,"#62d3e4");g.r(sp[0]-5,sp[1]-3,10,6,"#62d3e4");g.r(sp[0]-1,sp[1]-3,2,2,"#fff")}
+   var rp=cell(path[k][0],path[k][1]),d=path[k][2];g.r(rp[0]-8,rp[1]-8,16,16,"#16161c");g.r(rp[0]-6,rp[1]-6,12,12,"#e8eef5");g.r(rp[0]-3,rp[1]-3,6,6,"#aab4c8");
+   var dx=[1,0,-1,0][d],dy=[0,1,0,-1][d];g.r(rp[0]+dx*6-2,rp[1]+dy*6-2,4,4,"#ffd23f");
+   g.r(198,11,122,148,"#0b1026");g.t(204,16,"PROGRAM","#98a1c6");g.tr(316,16,"10/12","#98a1c6");
+   var code=["FORWARD","REPEAT 2"," FORWARD","LEFT","REPEAT 2"," FORWARD","RIGHT","FORWARD","LEFT"," ..."],shown=["FORWARD","REPEAT 3"," FORWARD","LEFT","REPEAT 2"," FORWARD","RIGHT","FORWARD","LEFT","REPEAT 2"," FORWARD","RIGHT","REPEAT 2"," FORWARD","GRAB"];
+   var cur=[0,2,2,2,3,5,5,6,7,8,10,10,11,13,13][k],top=max(0,min(cur-5,shown.length-12));
+   for(i=0;i<12&&top+i<shown.length;i++){var y=28+i*10,s=shown[top+i],ind=s[0]===" ";
+     if(top+i===cur)g.r(200,y-2,118,10,"#283058");
+     if(ind){g.r(206,y-2,2,10,"#ffd23f")}else if(s.indexOf("REPEAT")===0){g.r(206,y+3,2,5,"#ffd23f");g.r(206,y+3,5,2,"#ffd23f")}
+     g.t(ind?214:212,y,s.trim(),s.indexOf("REPEAT")===0?"#ffd23f":s==="GRAB"?"#62d3e4":"#fff")}
+   hud(g,"ROVER CODE: A MESSAGE TAKES 20 MIN","4/6","F L R G: ADD   X: REPEAT   ENTER: RUN")},
+ belt:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,13,12);
+   var rocks=[[36,50],[42,80],[48,112],[54,142]],ph=(t*.28)%1,tx=300-ph*230;
+   g.tc(160,17,"7 X 6 = ?","#fff",2);
+   var sy=78+sin(t*1.2)*3;ship(g,34,sy,floor(t*12));
+   rocks.forEach(function(q,i){var x=tx+i*26+sin(i*2)*20,y=q[1]+sin(t+i)*3;if(!(i===1&&ph>.72)){rock(g,x,y,13,"#8c8478",i);g.tc(x,y-6,q[0],"#04060f",2);}});
+   if(ph>.55&&ph<.72){var hx=tx+26+sin(2)*20;g.r(46,sy-1,hx-58,2,"#7bffb0");g.r(46,sy,hx-58,1,"#fff")}
+   if(ph>.72){var ex=tx+26+sin(2)*20,r=(ph-.72)*90;for(var i=0;i<8;i++){var a=i*.785;g.r(ex+cos(a)*r,78+sin(a)*r,3,3,i%2?"#ffd23f":"#fff")}g.tc(ex,60,"42!","#7be08a",2)}
+   for(i=0;i<5;i++)rock(g,((i*77-t*30)%360+360)%360-20,34+i*27,2,"#4a463e",i+9);
+   hud(g,"ANSWER BLASTER","ROCKS 4/10   ^^^","UP / DOWN: AIM   SPACE: ZAP THE ANSWER")},
+ jupiter:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,17,0);var cx=20,cy=88;
+   var m=[["IO",92,"#e8d060",3,1.5],["EUROPA",138,"#e6e6ee",3,1.0],["GANYMEDE",190,"#a89880",5,.7],["CALLISTO",244,"#6e665c",4,.45]];
+   m.forEach(function(q){g.ell(cx,cy,q[1],q[1]*.3,"#283058",true)});
+   sphere(g,cx,cy,62,TEX.jupiter,t*.7,.05);
+   m.forEach(function(q,i){var a=(i===1? .12+sin(t*.8)*.5 : t*q[4]*.4+i*1.3),s=sin(a),x=cx+cos(a)*q[1],y=cy+s*q[1]*.3;
+     if(cos(a)<-.2&&abs(s)<.6&&i===0)return;g.circ(x,y,q[3],q[2]);if(x>70&&x<300)g.t(x+q[3]+3,y-3,q[0],i===1?"#fff":"#98a1c6");
+     if(i===0&&x>70){g.r(x,y-q[3]-3-(floor(t*8)%3),1,3,"#ffb030")}});
+   var gx=cx+138*cos(.12),gy=cy+138*.3*sin(.12);g.fr(gx-9,gy-9,19,19,"#7be08a");
+   var ia=t*1.5*.4,ix=cx+cos(.1)*92,iy=cy+sin(.1)*92*.3;ship(g,ix+8,iy-9,floor(t*12));
+   for(var i=0;i<6;i++)g.r(ix+14+i*5,iy-8+i*1.2,2,1,"#7be08a");
+   g.tc(214,22,"JUMP WHEN EUROPA","#fff");g.tc(214,32,"IS IN THE BOX","#fff");
+   hud(g,"MOON HOP","MOONS 1/4","SPACE: JUMP TO THE NEXT MOON")},
+ saturn:function(g,t){g.r(0,0,W,H,"#06060f");starsBg(g,t,19,20);
+   for(var y=11;y<46;y++){var v=sin(y*1.7)*14;g.r(0,y,W,1,"rgb("+(200+v)+","+(176+v)+","+(128+v)+")")}
+   g.r(0,24,W,2,"#06060f");g.r(0,38,W,1,"#06060f");
+   for(var i=0;i<50;i++){var x=((hash(i)*340-t*(60+hash(i+1)*40))%340+340)%340-10;g.r(x,12+hash(i+2)*38,2,1,"#fff8e0")}
+   for(i=0;i<8;i++){x=((hash(i+30)*340-t*50)%340+340)%340-10;g.r(x,46+hash(i+40)*5,2,2,"#d8c090")}
+   for(y=0;y<34;y++){var c=mix([226,200,140],[160,120,70],y/34),edge=126+y;g.r(0,edge+floor(sin(y*.3)*0),W,1,"rgb("+floor(c[0])+","+floor(c[1])+","+floor(c[2])+")")}
+   for(i=0;i<9;i++){x=((i*47-t*24)%380+380)%380-30;g.r(x,130+(i%4)*7,30,2,"rgba(255,240,200,.3)")}
+   var sy=88+sin(t*1.3)*24;ship(g,62,sy,floor(t*12));
+   for(i=0;i<7;i++){x=((hash(i+60)*420-t*90)%420+420)%420-30;var yy=58+hash(i+61)*60,r=3+floor(hash(i+62)*5);rock(g,x,yy,r,"#d8ecf4",i+60);g.r(x-1,yy-1,2,2,"#fff")}
+   g.fr(98,150,124,6,"#98a1c6");g.r(100,152,120*((t*.07)%1),2,"#7be08a");
+   hud(g,"RING DIVE","DIVE 3 OF 22   ^^^","UP / DOWN: DODGE THE ICE")},
+ uranus:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,23,0);var cx=128,cy=86;
+   [34,38,43].forEach(function(r){g.ell(cx,cy,r,r*.94,"#6a7a90")});
+   var m=[["MIRANDA",52,2,1.2],["ARIEL",62,3,.9],["UMBRIEL",72,3,.7],["TITANIA",84,4,.5],["OBERON",96,4,.4]];
+   m.forEach(function(q){g.ell(cx,cy,q[1],q[1]*.94,"#1c2444",true)});
+   sphere(g,cx,cy,26,TEX.uranus,t*.4,1.4);
+   var pos=m.map(function(q,i){var a=t*q[3]*.5+i*1.9;return[cx+cos(a)*q[1],cy+sin(a)*q[1]*.94]});
+   m.forEach(function(q,i){g.circ(pos[i][0],pos[i][1],q[2],i%2?"#8a94a4":"#c4ccd8")});
+   var fx=pos[3][0]+sin(t*1.1)*9,fy=pos[3][1]+cos(t*.9)*7,w=30,h=24,c="#ffd23f";fx=max(18,min(238,fx));fy=max(26,min(144,fy));
+   [[0,0,1,1],[1,0,-1,1],[0,1,1,-1],[1,1,-1,-1]].forEach(function(k){var x=fx-w/2+k[0]*w,y=fy-h/2+k[1]*h;g.r(k[2]>0?x:x-6,y,7,1,c);g.r(x,k[3]>0?y:y-6,1,7,c)});
+   g.r(fx-2,fy,5,1,c);g.r(fx,fy-2,1,5,c);
+   g.r(250,11,70,148,"#0b1026");g.t(256,18,"PHOTOS","#98a1c6");
+   for(var i=0;i<5;i++){var y=30+i*24;g.fr(258,y,54,20,"#283058");if(i<3){g.r(259,y+1,52,18,"#04060f");g.circ(285,y+10,4+i,i%2?"#8a94a4":"#c4ccd8")}else g.tc(285,y+7,"EMPTY","#3a4270")}
+   hud(g,"ONE-PASS CAMERA","2 SHOTS LEFT","ARROWS: AIM   SPACE: TAKE THE PHOTO")},
+ neptune:function(g,t){var lanes=[["#1c2f8a",1,60],["#16246e",-1,90],["#2238a0",1,120],["#121c5a",-1,70],["#1c2f8a",1,100]];
+   lanes.forEach(function(l,i){var y=12+i*29.4;g.r(0,y,W,30,l[0]);
+     for(var k=0;k<7;k++){var x=((hash(i*20+k)*380+l[1]*t*l[2])%380+380)%380-30,yy=y+5+hash(i*20+k+7)*20;g.r(x,yy,18+hash(k)*20,1,l[1]>0?"#bcd0ff":"#4a5aa8")}
+     g.t(l[1]>0?300:6,y+12,l[1]>0?">>":"<<",l[1]>0?"#7be08a":"#ff7a5a")});
+   g.ell(282,86,22,13,"#0a1040");for(var r=12;r>0;r-=2)g.ell(282,86,r*1.7,r,"#0a1040");g.tc(270,106,"DARK SPOT","#cfd6ff");
+   var lane=[2,2,0,0,2,4,4,2][floor(t*.6)%8],sy=12+lane*29.4+15;ship(g,110+sin(t)*8,sy,floor(t*12));
+   g.t(6,18,"2000 KM/H","#fff");
+   g.fr(98,150,124,6,"#98a1c6");g.r(100,152,120*((t*.05)%1),2,"#7be08a");
+   hud(g,"WIND RIDER","TIME 24","UP / DOWN: CHANGE WIND BAND")},
+ pluto:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,29,0);
+   sphere(g,112,56,24,TEX.pluto,t*.25+.2,-.3);sphere(g,164,36,10,TEX.moon,t*.3,0);g.t(92,86,"PLUTO","#98a1c6");g.t(146,54,"CHARON","#98a1c6");
+   var p=(t*.11)%1,sx=8+p*184,sy=120-p*14;for(var i=0;i<24;i++)g.r(8+i*8,120-i*.6,3,1,"#283058");
+   var step=min(5,floor(p*6)),aim=step<3?[112,56]:[164,36],snap=(step===2||step===4)&&((p*6)%1)<.5;
+   g.r(sx-5,sy-3,10,6,"#e8d890");g.circ(sx,sy-5,4,"#d8dce8");g.r(sx-9,sy-1,4,2,"#aab4c8");
+   if(step>=1){var a=Math.atan2(aim[1]-sy,aim[0]-sx);for(i=0;i<5;i++)g.r(sx+cos(a)*(8+i*5),sy+sin(a)*(8+i*5),1,1,snap?"#fff":"#62d3e4")}
+   if(snap){var fw=step<3?30:15;g.fr(aim[0]-fw,aim[1]-fw+2,fw*2,fw*2-4,"#fff");g.tc(112,100,"CLICK!","#fff")}
+   g.r(0,134,198,25,"#0b1026");for(i=0;i<=6;i++){g.r(12+i*29,140,1,6,"#98a1c6");g.t(10+i*29,149,i,"#98a1c6")}g.r(12,142,175,1,"#98a1c6");g.r(10+p*175,137,5,10,"#ffd23f");
+   g.r(198,11,122,148,"#0b1026");g.t(204,16,"FLYBY PLAN","#98a1c6");
+   var code=["WAIT 1","TURN PLUTO","SNAP","TURN CHARON","SNAP","SEND HOME"];
+   code.forEach(function(s,i){var y=30+i*12;if(i===step)g.r(200,y-2,118,11,"#283058");g.t(206,y,(i+1)+" "+s,s==="SNAP"?"#ffd23f":s==="SEND HOME"?"#62d3e4":"#fff")});
+   g.t(204,112,"NO STEERING:","#98a1c6");g.t(204,122,"A MESSAGE TAKES","#98a1c6");g.t(204,132,"4 HOURS","#fff");
+   hud(g,"PROGRAM THE FLYBY","PHOTOS 1/2","W T S: ADD   ENTER: RUN THE PLAN")},
+ voyager:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,31,3);
+   var cx=74,cy=88;g.circ(cx,cy,50,"#8a6a14");g.circ(cx,cy,48,"#e8b830");for(var r=44;r>14;r-=4)g.ell(cx,cy,r,r,"#b88a18");g.circ(cx,cy,12,"#f8dc70");g.circ(cx,cy,3,"#04060f");
+   var a=t*.8;g.line(cx,cy,cx+cos(a)*46,cy+sin(a)*46,"#fff2a0");
+   g.t(140,20,"WHAT WILL YOU SEND?","#fff");
+   var items=[["A HELLO",1],["WHALE SONG",1],["A MAP HOME",0],["YOUR MUSIC",1],["A PICTURE OF YOU",0],["RAIN AND THUNDER",0]],cur=floor(t*.7)%6;
+   items.forEach(function(q,i){var y=36+i*16;if(i===cur)g.fr(138,y-4,176,15,"#ffd23f");g.fr(144,y-1,9,9,"#98a1c6");if(q[1])g.r(146,y+1,5,5,"#7be08a");g.t(160,y,q[0],q[1]?"#fff":"#98a1c6")});
+   g.t(140,138,"3 OF 5 CHOSEN","#62d3e4");g.t(140,148,"NO WRONG ANSWERS","#98a1c6");
+   hud(g,"THE GOLDEN RECORD","ONE LIGHT-DAY AWAY","UP / DOWN: MOVE   ENTER: PICK")},
+ trappist:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,37,0);
+   g.r(152,34,84,96,"#0e3a26");g.fr(152,34,84,96,"#2f9e4a");g.tc(194,24,"JUST RIGHT","#7be08a");g.t(56,24,"TOO HOT","#ff7a5a");g.tr(314,24,"TOO COLD","#62d3e4");
+   g.circ(-6,84,44,"#5a1408");g.circ(-6,84,38,"#d83a1c");g.circ(-6,84,30,"#ff7a4a");
+   var pl=[["B","#d8642c",7],["C","#e08a3c",7],["D","#b8a070",5],["E","#3a8ad0",6],["F","#4aa8a0",7],["G","#8ab0c8",7],["H","#dce8f4",5]],sel=3+floor(t*.5)%3;
+   pl.forEach(function(q,i){var x=62+i*39,y=84+sin(t*1.2+i)*3;g.circ(x,y,q[2],q[1]);g.r(x-q[2]*.4,y-q[2]*.5,2,2,"rgba(255,255,255,.5)");g.tc(x,104,q[0],"#98a1c6");
+     if(i===sel){g.fr(x-12,y-12,25,25,"#ffd23f");g.t(x-2,60,"*","#ffd23f")}});
+   g.tc(160,140,"WHERE COULD WATER BE LIQUID?","#fff");
+   hud(g,"JUST RIGHT","FOUND 1/3","LEFT / RIGHT: MOVE   ENTER: CHOOSE")}
+};
+
+var SHARED={
+ title:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,41,6);
+   sphere(g,262,56,30,TEX.saturn,t*.6,-.38);var rg=rings("sat30",30,.3,-.38,satRing);g.img(rg.front,262-rg.half,56-rg.half);
+   g.tc(150,20,"CARD","#fff",4);g.tc(150,54,"STARS","#ffd23f",4);
+   nova(g,22,92,4);g.t(80,98,"HI! I'M NOVA.","#fff");g.t(80,109,"READY TO FLY?","#98a1c6");
+   var lv=["CADET","PILOT","COMMANDER"],sel=1,x=80;lv.forEach(function(s,i){var w=g.tw(s)+10;if(i===sel){g.r(x,124,w,13,"#ffd23f");g.t(x+5,127,s,"#04060f")}else{g.fr(x,124,w,13,"#283058");g.t(x+5,127,s,"#98a1c6")}x+=w+6});
+   if(sin(t*4)>-.3)g.tc(160,150,"PRESS ENTER","#62d3e4")},
+ fact:function(g,t){g.r(0,0,W,H,"#0b1026");g.r(0,0,W,16,"#283058");g.t(8,5,"DID YOU KNOW?","#ffd23f");g.tr(312,5,"SATURN  2/3","#98a1c6");
+   g.r(8,24,112,96,"#04060f");var rg=rings("sat26",26,.3,-.38,satRing);g.img(rg.back,64-rg.half,62-rg.half);sphere(g,64,62+sin(t*1.5)*2,26,TEX.saturn,t*.8,-.38);g.img(rg.front,64-rg.half,62-rg.half);
+   for(var i=0;i<14;i++)g.r(8+i*8,100+sin(t*2+i)*2,8,20,"#2a5aa8");g.r(8,112,112,8,"#2a5aa8");
+   g.t(132,30,"SATURN IS SO","#fff",2);g.t(132,50,"LIGHT IT WOULD","#fff",2);g.t(132,70,"FLOAT IN A","#fff",2);g.t(132,90,"GIANT BATH!","#ffd23f",2);
+   nova(g,10,126,2);g.t(40,132,"IT IS MADE MOSTLY OF GAS.","#98a1c6");
+   g.tr(312,154,"ENTER: NEXT","#62d3e4")},
+ quiz:function(g,t){g.r(0,0,W,H,"#0b1026");g.r(0,0,W,16,"#283058");g.t(8,5,"MISSION QUIZ","#62d3e4");g.tr(312,5,"3 OF 5   * *","#ffd23f");
+   g.tc(160,28,"WHICH PLANET","#fff",2);g.tc(160,48,"SPINS ON ITS SIDE?","#fff",2);
+   var a=["MARS","URANUS","VENUS","EARTH"],sel=floor(t*.8)%4;
+   a.forEach(function(s,i){var x=14+(i%2)*150,y=76+floor(i/2)*38;g.r(x,y,142,30,i===sel?"#283058":"#11162e");g.fr(x,y,142,30,i===sel?"#ffd23f":"#283058");
+     g.t(x+8,y+8,"ABCD"[i],"#62d3e4",2);g.t(x+28,y+8,s,"#fff",2)});
+   g.tc(160,156,"ARROWS: MOVE   ENTER: ANSWER","#98a1c6")},
+ log:function(g,t){g.r(0,0,W,H,"#04060f");starsBg(g,t,43,0);g.r(0,0,W,16,"#283058");g.t(8,5,"LOGBOOK","#62d3e4");g.tr(312,5,"* 26 OF 84","#ffd23f");
+   var c=[["SUN","#ffd23f",0],["MERCURY","#a8a098",0],["VENUS","#e8c870",0],["EARTH","#3a8ad0",6],["MOON","#c4c4c8",5],["MARS","#ce6234",6],["BELT","#8c8478",4],["JUPITER","#d6b286",5],["SATURN","#e2c88c",0],["URANUS","#96dee2",0],["NEPTUNE","#2c54d2",0],["PLUTO","#ba9674",0],["BEYOND","#6a5acd",0],["","",0]];
+   c.forEach(function(q,i){if(!q[0])return;var x=9+(i%7)*43,y=24+floor(i/7)*68,open=q[2]>0||i===8;
+     g.fr(x,y,42,62,i===8&&sin(t*4)>0?"#ffd23f":"#283058");
+     if(open){g.circ(x+21,y+20,11,q[1]);g.r(x+15,y+14,3,3,"rgba(255,255,255,.4)");if(i===8)g.ell(x+21,y+20,18,4,"#b8a070")}else{g.circ(x+21,y+20,11,"#161a2c");g.tc(x+21,y+17,"?","#3a4270")}
+     g.tc(x+21,y+38,q[0],open?"#fff":"#3a4270");var st=q[2];for(var k=0;k<3;k++)g.t(x+8+k*9,y+50,"*",st>k*2?"#ffd23f":"#283058")});
+   g.tc(160,160,"NEXT STOP: SATURN","#98a1c6")}
+};
+
+/* ---- page ---- */
+var nav=document.getElementById("nav"),host=document.getElementById("stops");
+STOPS.forEach(function(s){
+  var a=document.createElement("a");a.href="#"+s.id;a.textContent=s.name.replace(/^The /,"");nav.appendChild(a);
+  var sec=document.createElement("section");sec.className="stop";sec.id=s.id;
+  var hasMap=MAPORDER.indexOf(s.id)>=0;
+  sec.innerHTML='<div class="tag"></div><h3></h3><dl class="brief"><dt>Based on</dt><dd></dd><dt>You play</dt><dd></dd><dt>Practises</dt><dd></dd></dl>'+
+    '<div class="pair">'+(hasMap?'<figure><canvas width="640" height="340" data-map="'+s.id+'"></canvas><figcaption>On the star map</figcaption></figure>':'')+
+    '<figure><canvas width="640" height="340" data-game="'+s.id+'"></canvas><figcaption></figcaption></figure></div>';
+  sec.querySelector(".tag").textContent=s.tag;sec.querySelector("h3").textContent=s.name+": "+s.game;
+  var dd=sec.querySelectorAll("dd");dd[0].textContent=s.real;dd[1].textContent=s.how;dd[2].textContent=s.skill;
+  var caps=sec.querySelectorAll("figcaption");caps[caps.length-1].textContent="The game: "+s.game;
+  host.appendChild(sec)});
+
+var screens=[];
+function reg(cv,fn){var ctx=cv.getContext("2d");ctx.setTransform(S,0,0,S,0,0);ctx.imageSmoothingEnabled=false;var o={cv:cv,g:new G(ctx),fn:fn,vis:false};screens.push(o);return o}
+document.querySelectorAll("canvas[data-map]").forEach(function(cv){var id=cv.dataset.map;reg(cv,function(g,t){drawMap(g,t,id)})});
+document.querySelectorAll("canvas[data-game]").forEach(function(cv){reg(cv,GAME[cv.dataset.game])});
+document.querySelectorAll("canvas[data-draw]").forEach(function(cv){reg(cv,SHARED[cv.dataset.draw])});
+
+var hero={cur:3,prev:3,dir:1,t0:-9};
+function go(d){var n=hero.cur+d;if(n<0||n>=MAPORDER.length)return;hero.prev=hero.cur;hero.cur=n;hero.dir=d;hero.t0=now()}
+function now(){return performance.now()/1000}
+reg(document.getElementById("hero"),function(g,t){
+  var e=min(1,(t-hero.t0)/.7);e=1-(1-e)*(1-e)*(1-e);
+  g.r(0,0,W,H,"#04060f");starsBg(g,t+ (hero.cur+ (e-1)*hero.dir)*9,3,6);
+  if(e<1)BODY[MAPORDER[hero.prev]](g,t,160-hero.dir*e*330,74);
+  BODY[MAPORDER[hero.cur]](g,t+(1-e)*3,160+hero.dir*(1-e)*330,74);
+  mapUI(g,byId[MAPORDER[hero.cur]],hero.cur)});
+document.getElementById("prev").addEventListener("click",function(){go(-1)});
+document.getElementById("next").addEventListener("click",function(){go(1)});
+document.addEventListener("keydown",function(ev){if(ev.target.closest&&ev.target.closest("input,textarea"))return;
+  if(ev.key==="ArrowLeft"){go(-1);ev.preventDefault()}else if(ev.key==="ArrowRight"){go(1);ev.preventDefault()}});
+
+var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){screens.forEach(function(s){if(s.cv===e.target){s.vis=e.isIntersecting;if(s.vis&&!s.drawn){s.fn(s.g,now()+20);s.drawn=true}}})})},{rootMargin:"120px"});
+  screens.forEach(function(s){io.observe(s.cv)})}else screens.forEach(function(s){s.vis=true});
+var last=0;
+function frame(ms){requestAnimationFrame(frame);if(ms-last<48)return;last=ms;var t=ms/1000+20;
+  screens.forEach(function(s,i){if(!s.vis)return;if(still&&s.drawn&&!(i===screens.length-1&&t-20-hero.t0<1))return;try{s.fn(s.g,i===screens.length-1?t-20:t)}catch(err){console.error(i,err.message)}s.drawn=true})}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
