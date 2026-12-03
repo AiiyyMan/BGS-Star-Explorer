@@ -1,0 +1,6 @@
+cardstars
+cardstars-sdl
+cardstars-headless
+test_core
+*.o
+*.ppm

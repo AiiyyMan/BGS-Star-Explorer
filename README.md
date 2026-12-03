@@ -5,9 +5,39 @@ Fly from stop to stop through our solar system, then keep going past the edge
 of it. Every stop has its own small game, based on what a real spacecraft did
 there, and a short quiz about the place.
 
-**Status: design only. Nothing is built yet.** This README is the plan the
-build will follow. `docs/screens.html` has moving mock-ups of every screen;
-open it in a browser.
+**Status: first playable version.** All twelve solar system stops and two
+stops beyond (Voyager and TRAPPIST-1) can be played, with fact cards, quiz,
+logbook and saving. It has been run here only through the scripted screenshot
+driver, not yet on a real CardputerZero. See "Not built yet" for what is
+missing. `docs/screens.html` has the mock-ups the build followed.
+
+## Build and run
+
+On the CardputerZero (or any Raspberry Pi OS machine):
+
+```sh
+sudo apt install build-essential git
+git clone https://github.com/AiiyyMan/card-stars.git
+cd card-stars
+make
+sudo make install     # adds Card Stars to the CardputerZero launcher
+```
+
+Or run it straight from a terminal on the device: `sudo ./cardstars`.
+`./cardstars --test` shows a colour test screen (red, green, blue bars) to
+check the display.
+
+On a PC: `make sdl && ./cardstars-sdl` (needs SDL2). Tests: `make test`.
+
+Settings, as environment variables:
+
+| Variable               | What it does                                         |
+|------------------------|------------------------------------------------------|
+| `CARDSTARS_UNLOCK_ALL=1` | Opens every stop, for testing                      |
+| `CARDSTARS_SAVE`       | Save file path (default `~/.cardstars_save`)         |
+| `CARDSTARS_FB`         | Framebuffer device, if the LCD is not found          |
+| `CARDSTARS_KBD`        | Keyboard event device, if it is not found            |
+| `CARDSTARS_SCALE`      | Window scale for the PC version                      |
 
 ## How it plays
 
@@ -59,9 +89,8 @@ as in Dungeon Coder: `FORWARD`, `LEFT`, `RIGHT`, `GRAB`, `REPEAT n` on Mars;
 `WAIT n`, `TURN`, `SNAP` at Pluto. Six rover puzzles, the later ones need
 `REPEAT`.
 
-**Maths** is inside the games. The asteroid belt is the main one. The
-countdown at Earth, the fuel at the Moon and the distances out past Pluto
-carry the rest. Three levels, chosen on the title screen and changeable any
+**Maths** is inside the games. The asteroid belt is the main one, the
+countdown at Earth is another, and every quiz ends with a sum. Three levels, chosen on the title screen and changeable any
 time:
 
 - **Cadet** (about 7): adding and taking away up to 20, counting in 2s, 5s, 10s
@@ -70,15 +99,13 @@ time:
 
 ### The mission quiz
 
-Every stop ends with three "Did you know?" cards and then five questions,
-four about the place and one number question ("Mars has 2 moons. Earth has 1.
-How many is that?"). The questions come from a bank of twelve or more per
-stop, so a second visit asks different ones. Rules for the bank:
+Every stop ends with four "Did you know?" cards and then five questions:
+four about the place and one sum. Each stop has eight facts, and the ones not
+yet seen come first, so a second visit asks different questions. Rules for
+the bank (`src/trivia.c`):
 
 - Every answer has been shown on a card first. Nobody is quizzed on something
   the game has not told them.
-- Every fact is checked against NASA and the source is written next to it in
-  the data file.
 - One sentence per question, short words, four short answers.
 - Facts that keep changing are worded so they stay true: "Which planet has
   the most moons?", not "How many moons does Saturn have?".
@@ -100,9 +127,9 @@ After Pluto the map keeps scrolling.
 
 ### Pilot, logbook, sound
 
-The pilot is a new character, called Nova for now. A logbook shows every stop,
-its stars, the facts collected and the golden record you made. Progress saves
-after every game and quiz.
+The pilot is a new character, called Nova for now. The logbook (`L` on the
+map) shows every stop, its stars and the golden record you made. Progress
+saves after every game and quiz.
 
 There is no sound in the first version. Sound is planned for later, here and
 in Dungeon Coder.
@@ -115,7 +142,11 @@ in Dungeon Coder.
 - **Enter** – choose, visit, run the program
 - **Space** – the action key in each game (engine, jump, zap, photo)
 - **Esc** – back; on the title screen, back to the launcher
-- **H** – help for the screen you are on
+- **L** – logbook, from the star map
+
+In the Mars editor: `F` `L` `R` `G` add a command, `X` then a number adds a
+`REPEAT`, Space ends the repeat, Del removes a line, Enter runs. At Pluto:
+`W` `P` `C` `S`, Del, Enter.
 
 ## What comes from CardPoP
 
@@ -138,50 +169,35 @@ The game is plain C11 with no libraries, like CardPoP. `app.c` there is one
 1,400 line file; this game has many more screens, so it is split up from the
 start.
 
-## Planned code layout
+## Code layout
 
 ```
 src/main.c            game loop
-src/plat*.c, plat.h   machine layer (from CardPoP)
-src/gfx.c             renderer, font, sprites
-src/sphere.c          spinning planets and rings
-src/app.c             screen switching, save file
-src/map.c             star map
-src/game_*.c          one file per stop's game
-src/code.c            program interpreter and editor (Mars, Pluto)
-src/maths.c           question generator
-src/quiz.c            fact cards and mission quiz
-src/logbook.c         logbook
-data/trivia.txt       the question bank, with sources
-tests/                coding puzzles, maths and trivia bank tests
+src/plat*.c, plat.h   machine layer (from CardPoP): framebuffer, SDL, headless
+src/gfx.c             renderer and font
+src/sphere.c          spinning planets, rings and moons
+src/common.c, cs.h    shared sprites, HUD, key helpers
+src/app.c             screens, fact cards, quiz, logbook, save file
+src/map.c             the stops and the star map
+src/games_a.c         Sun, Mercury, Venus, Earth, Moon
+src/games_b.c         asteroid belt, Jupiter, Saturn, Uranus, Neptune
+src/games_c.c         Voyager, TRAPPIST-1
+src/code.c            the two coding games (Mars, Pluto)
+src/sim.c             rover and flyby rules and puzzles
+src/maths.c           sum generator
+src/trivia.c          the fact and question bank
+tests/test_core.c     solves every coding puzzle, checks sums and every fact
+assets/               launcher icon and the script that draws it
 docs/screens.html     screen mock-ups
 ```
 
-## Build order
+## Not built yet
 
-1. **Star map** – base from CardPoP, spinning planets with their animations,
-   flying between them.
-2. **Quiz** – fact cards and mission quiz for every stop, stars, logbook,
-   saving. The trivia bank is written and checked here.
-3. **Games, inner stops** – Earth, Moon, Mars, asteroid belt.
-4. **Games, outer stops** – Jupiter, Saturn, Uranus, Neptune, Pluto.
-5. **Side trip** – Venus, Mercury, the Sun.
-6. **Beyond** – the stops past Pluto.
-7. **Finish** – launcher icon, help screens, a pass over difficulty.
-
-Each step leaves a game that runs and can be played on the device.
-
-## Build and run (once there is code)
-
-```sh
-sudo apt install build-essential git
-git clone https://github.com/AiiyyMan/card-stars.git
-cd card-stars
-make
-sudo make install     # adds Card Stars to the CardputerZero launcher
-```
-
-On a PC: `make sdl && ./cardstars-sdl` (needs SDL2). Tests: `make test`.
+- Sound (planned for here and for Dungeon Coder)
+- Beyond stops: Kuiper Belt, Oort Cloud, Proxima Centauri, the Milky Way
+- Help screens, and a fuel sum at the Moon
+- Sources written next to each fact in the bank
+- A difficulty pass after real children have played it
 
 ## Research behind the design
 
@@ -195,10 +211,6 @@ On a PC: `make sdl && ./cardstars-sdl` (needs SDL2). Tests: `make test`.
 - **Professor Astro Cat** is aimed at 7 to 10 but reviewers found some
   questions too hard. Hence fact cards before every quiz, and three levels.
 - No game found combines planet trivia, maths and coding in one journey.
-
-Two details still need a source before they go in as facts: that you could
-outpace the sunrise on Mercury, and that Uranus's moons looked like a target
-to Voyager 2.
 
 Sources:
 [NASA Space Place games](https://spaceplace.nasa.gov/menu/play/) ·

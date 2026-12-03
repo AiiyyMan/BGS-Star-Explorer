@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Card Stars
+Exec=/usr/share/APPLaunch/bin/cardstars
+Terminal=false
+Icon=share/images/cardstars_100.png
+Type=Application
