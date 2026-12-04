@@ -5,3 +5,4 @@ test_core
 *.o
 *.ppm
 RESEARCH.local.md
+build/
