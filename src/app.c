@@ -42,11 +42,11 @@ static const char *short_name[S_COUNT] = {
 static const char *save_path(void)
 {
     static char path[512];
-    const char *e = getenv("CARDSTARS_SAVE");
+    const char *e = getenv("STAREXPLORER_SAVE");
     if (e && *e)
         return e;
     e = getenv("HOME");
-    snprintf(path, sizeof path, "%s/.cardstars_save", e ? e : ".");
+    snprintf(path, sizeof path, "%s/.starexplorer_save", e ? e : ".");
     return path;
 }
 
@@ -189,9 +189,9 @@ static void finish_visit(void)
 
 void app_init(int test_screen)
 {
-    const char *e = getenv("CARDSTARS_UNLOCK_ALL");
+    const char *e = getenv("STAREXPLORER_UNLOCK_ALL");
     unlock_all = e && *e == '1';
-    e = getenv("CARDSTARS_SEED");
+    e = getenv("STAREXPLORER_SEED");
     rnd_seed(e ? (unsigned)atoi(e) : (unsigned)time(NULL));
     load();
     go(test_screen ? SC_TEST : SC_TITLE);

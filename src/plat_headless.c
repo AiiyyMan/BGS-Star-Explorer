@@ -1,9 +1,9 @@
 /* Test driver: plays a scripted list of keys and saves screenshots.
- *   CARDSTARS_SCRIPT  keys to press. Special characters:
+ *   STAREXPLORER_SCRIPT  keys to press. Special characters:
  *                     $ Enter   < Delete   # Esc   u d l r arrows
  *                     _ wait 10 frames   = hold the last key 30 more frames
  *                     @ screenshot
- *   CARDSTARS_OUT     directory for shot_NN.ppm files (default ".") */
+ *   STAREXPLORER_OUT     directory for shot_NN.ppm files (default ".") */
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -16,7 +16,7 @@ static int last_key, hold_frames;
 
 int plat_init(void)
 {
-    const char *s = getenv("CARDSTARS_SCRIPT");
+    const char *s = getenv("STAREXPLORER_SCRIPT");
     if (s)
         script = s;
     return 0;
@@ -69,7 +69,7 @@ void plat_present(const uint16_t *fb)
         hold_frames--;
     if (want_shot) {
         char path[512];
-        const char *dir = getenv("CARDSTARS_OUT");
+        const char *dir = getenv("STAREXPLORER_OUT");
         FILE *f;
         snprintf(path, sizeof path, "%s/shot_%02d.ppm", dir ? dir : ".",
                  shots++);

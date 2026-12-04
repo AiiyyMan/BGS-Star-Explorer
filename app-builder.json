@@ -1,0 +1,39 @@
+{
+  "package_name": "starexplorer",
+  "version": "0.1.0",
+  "app_name": "Star Explorer",
+  "bin_name": "starexplorer",
+  "description": "A space exploring game for kids: fly through the solar system",
+  "store": {
+    "summary": "A space game for kids aged 7 to 10: fly from planet to planet, with a small game and a quiz at every stop",
+    "description": "Star Explorer is a trip through the solar system and a little way beyond. A star map shows each planet spinning; fly to one and visit it.\n\nEvery stop has its own small game, based on what a real spacecraft did there: land on the Moon, write a program for a Mars rover, zap the asteroid with the right answer, dive through Saturn's rings, plan the Pluto flyby. Fourteen stops, from the Sun to the TRAPPIST-1 planets.\n\nAfter each game come four fact cards and a short quiz about the place, with one sum. Three levels (cadet, pilot, commander) set the maths for ages 7 to 10. A hit costs a shield, never the run, so every child reaches every planet.\n\nProgress is saved on the device. The game has no sound yet and uses no network.",
+    "categories": [
+      "Games",
+      "Education"
+    ],
+    "icon": "store/icon.png",
+    "screenshots": [
+      "store/screenshots/1-title.png",
+      "store/screenshots/2-map.png",
+      "store/screenshots/3-rover.png",
+      "store/screenshots/4-blaster.png",
+      "store/screenshots/5-quiz.png"
+    ],
+    "license": "MIT",
+    "source_repo": "https://github.com/AiiyyMan/BGS-Star-Explorer",
+    "author": {
+      "github": "AiiyyMan",
+      "display_name": "AiiyyMan"
+    },
+    "share_code": "STAR",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": false,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}

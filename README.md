@@ -23,21 +23,30 @@ make
 sudo make install     # adds Star Explorer to the CardputerZero launcher
 ```
 
-Or run it straight from a terminal on the device: `sudo ./cardstars`.
-`./cardstars --test` shows a colour test screen (red, green, blue bars) to
+Or run it straight from a terminal on the device: `./starexplorer`.
+`./starexplorer --test` shows a colour test screen (red, green, blue bars) to
 check the display.
 
-On a PC: `make sdl && ./cardstars-sdl` (needs SDL2). Tests: `make test`.
+On a PC: `make sdl && ./starexplorer-sdl` (needs SDL2). Tests: `make test`.
 
 Settings, as environment variables:
 
-| Variable               | What it does                                         |
-|------------------------|------------------------------------------------------|
-| `CARDSTARS_UNLOCK_ALL=1` | Opens every stop, for testing                      |
-| `CARDSTARS_SAVE`       | Save file path (default `~/.cardstars_save`)         |
-| `CARDSTARS_FB`         | Framebuffer device, if the LCD is not found          |
-| `CARDSTARS_KBD`        | Keyboard event device, if it is not found            |
-| `CARDSTARS_SCALE`      | Window scale for the PC version                      |
+| Variable                   | What it does                                    |
+|----------------------------|-------------------------------------------------|
+| `STAREXPLORER_UNLOCK_ALL=1` | Opens every stop, for testing                  |
+| `STAREXPLORER_SAVE`        | Save file path (default `~/.starexplorer_save`) |
+| `STAREXPLORER_FB`          | Framebuffer device, if the LCD is not found     |
+| `STAREXPLORER_KBD`         | Keyboard event device, if it is not found       |
+| `STAREXPLORER_SCALE`       | Window scale for the PC version                 |
+
+### The Test Store
+
+Star Explorer is packaged for the
+[Test Store](https://github.com/AiiyyMan/cardputer-test-store) (share code
+`STAR`). `app-builder.json` is its listing, `make deb` builds the package, and
+`.github/workflows/release.yml` publishes a release for each new `version`.
+To publish an update, raise `version` in `app-builder.json` and in the
+`Makefile`, then push to `main`.
 
 ## How it plays
 
@@ -188,6 +197,8 @@ src/maths.c           sum generator
 src/trivia.c          the fact and question bank
 tests/test_core.c     solves every coding puzzle, checks sums and every fact
 assets/               launcher icon and the script that draws it
+store/                store icon and screenshots
+app-builder.json      store listing
 docs/screens.html     screen mock-ups
 ```
 

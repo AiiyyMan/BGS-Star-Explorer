@@ -40,6 +40,14 @@ for y in range(N):
 ring(True)
 d.point([(20, 3), (19, 4), (20, 4), (21, 4), (20, 5)], fill=(255, 210, 63))
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                   "cardstars_100.png")
+                   "starexplorer_100.png")
 img.resize((N * S, N * S), Image.NEAREST).save(out)
 print("wrote", out)
+# the store's icon: the same art at 250x250 on a 256x256 square
+big = Image.new("RGB", (256, 256), (5, 6, 15))
+big.paste(img.resize((N * 10, N * 10), Image.NEAREST), (3, 3))
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "store",
+                   "icon.png")
+os.makedirs(os.path.dirname(out), exist_ok=True)
+big.save(out)
+print("wrote", os.path.normpath(out))

@@ -1,6 +1,6 @@
-cardstars
-cardstars-sdl
-cardstars-headless
+starexplorer
+starexplorer-sdl
+starexplorer-headless
 test_core
 *.o
 *.ppm

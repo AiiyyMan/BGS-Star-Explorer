@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Star Explorer
+Exec=/usr/share/APPLaunch/bin/starexplorer
+Terminal=false
+Icon=share/images/starexplorer_100.png
+Type=Application

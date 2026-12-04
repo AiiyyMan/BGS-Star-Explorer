@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=Star Explorer
-Exec=/usr/share/APPLaunch/bin/cardstars
-Terminal=false
-Icon=share/images/cardstars_100.png
-Type=Application
