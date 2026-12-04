@@ -1,4 +1,4 @@
-# Card Stars
+# Star Explorer
 
 A space exploring game for the M5Stack **CardputerZero**, for kids aged 7 to 10.
 Fly from stop to stop through our solar system, then keep going past the edge
@@ -20,7 +20,7 @@ sudo apt install build-essential git
 git clone https://github.com/AiiyyMan/BGS-Star-Explorer.git
 cd BGS-Star-Explorer
 make
-sudo make install     # adds Card Stars to the CardputerZero launcher
+sudo make install     # adds Star Explorer to the CardputerZero launcher
 ```
 
 Or run it straight from a terminal on the device: `sudo ./cardstars`.
@@ -151,7 +151,7 @@ In the Mars editor: `F` `L` `R` `G` add a command, `X` then a number adds a
 ## What comes from CardPoP
 
 [CardPoP](https://github.com/AiiyyMan/CardPoP) (Dungeon Coder) already solved
-running a game on this machine. Card Stars starts from the same base:
+running a game on this machine. Star Explorer starts from the same base:
 
 | From CardPoP                         | Use here                                               |
 |--------------------------------------|--------------------------------------------------------|

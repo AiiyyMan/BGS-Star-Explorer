@@ -22,7 +22,7 @@ int plat_init(void)
         SDL_Log("SDL_Init: %s", SDL_GetError());
         return -1;
     }
-    win = SDL_CreateWindow("Card Stars", SDL_WINDOWPOS_CENTERED,
+    win = SDL_CreateWindow("Star Explorer", SDL_WINDOWPOS_CENTERED,
                            SDL_WINDOWPOS_CENTERED, SW * scale, SH * scale, 0);
     ren = win ? SDL_CreateRenderer(win, -1, 0) : NULL;
     tex = ren ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGB565,

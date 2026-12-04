@@ -337,8 +337,8 @@ static void draw_title(void)
     rings(262, 56, 30, .3f, -.38f, RING_SATURN, 0);
     sphere(262, 56, 30, T_SATURN, NOW * .6f, -.38f, 0);
     rings(262, 56, 30, .3f, -.38f, RING_SATURN, 1);
-    gfx_text_center(150, 16, "CARD", C_WHITE, 4);
-    gfx_text_center(150, 50, "STARS", C_YEL, 4);
+    gfx_text_center(124, 16, "STAR", C_WHITE, 4);
+    gfx_text_center(124, 52, "EXPLORER", C_YEL, 3);
     draw_nova(22, 92, 4);
     gfx_text(80, 94, "HI! I'M NOVA.", C_WHITE, 1);
     gfx_text(80, 105, "PICK A LEVEL:", C_DIM, 1);

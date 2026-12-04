@@ -1,4 +1,4 @@
-# Card Stars
+# Star Explorer
 #   make          build for the CardputerZero / Raspberry Pi (framebuffer)
 #   make sdl      build the desktop preview (needs SDL2)
 #   sudo make install   add the game to the CardputerZero launcher's app list
