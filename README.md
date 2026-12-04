@@ -17,8 +17,8 @@ On the CardputerZero (or any Raspberry Pi OS machine):
 
 ```sh
 sudo apt install build-essential git
-git clone https://github.com/AiiyyMan/BGS-Solar.git
-cd BGS-Solar
+git clone https://github.com/AiiyyMan/BGS-Star-Explorer.git
+cd BGS-Star-Explorer
 make
 sudo make install     # adds Card Stars to the CardputerZero launcher
 ```
